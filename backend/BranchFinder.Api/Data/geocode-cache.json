@@ -1,0 +1,122 @@
+{
+  "12 anna nagar main road,near apollo hospital,madurai,madurai,tamil nadu,india": {
+    "normalizedAddress": "12 anna nagar main road,near apollo hospital,madurai,madurai,tamil nadu,india",
+    "rawAddress": "12 Anna Nagar Main Road, Near Apollo Hospital, Madurai, Madurai, Tamil Nadu, India",
+    "latitude": 9.9445502,
+    "longitude": 78.09593699999999,
+    "formattedAddress": "12/27, 12/27, Cas Colony, Vilangudi, Thathaneri, Madurai, Tamil Nadu 625018, India",
+    "locationType": "ROOFTOP",
+    "matchQuality": "UNCERTAIN",
+    "matchQualityReason": "Ambiguous or low-precision geocode result (ROOFTOP, partial=True).",
+    "source": "LIVE",
+    "cachedAtUtc": "2026-12-25T16:44:18.2431431+00:00"
+  },
+  "thirupalai,madurai,madurai,tamil nadu,india": {
+    "normalizedAddress": "thirupalai,madurai,madurai,tamil nadu,india",
+    "rawAddress": "Thirupalai, Madurai, Madurai, Tamil Nadu, India",
+    "latitude": 9.976974199999999,
+    "longitude": 78.1381186,
+    "formattedAddress": "Tiruppalai, Madurai, Tamil Nadu, India",
+    "locationType": "APPROXIMATE",
+    "matchQuality": "APPROXIMATE_VILLAGE",
+    "matchQualityReason": "Town/village/locality level match (APPROXIMATE).",
+    "source": "LIVE",
+    "cachedAtUtc": "2026-12-25T16:45:40.6842429+00:00"
+  },
+  "24 trichy main road,near melur bus stand,melur,madurai,tamil nadu,india": {
+    "normalizedAddress": "24 trichy main road,near melur bus stand,melur,madurai,tamil nadu,india",
+    "rawAddress": "24 Trichy Main Road, Near Melur Bus Stand, Melur, Madurai, Tamil Nadu, India",
+    "latitude": 10.03115,
+    "longitude": 78.3382349,
+    "formattedAddress": "24, Trichy Main Rd, Melur, Tamil Nadu 625106, India",
+    "locationType": "RANGE_INTERPOLATED",
+    "matchQuality": "EXACT",
+    "matchQualityReason": "Exact street/building match (RANGE_INTERPOLATED).",
+    "source": "LIVE",
+    "cachedAtUtc": "2026-12-25T16:46:09.6315988+00:00"
+  },
+  "52 vaigai river road,north car street,sholavandan,madurai,tamil nadu,india": {
+    "normalizedAddress": "52 vaigai river road,north car street,sholavandan,madurai,tamil nadu,india",
+    "rawAddress": "52 Vaigai River Road, North Car Street, Sholavandan, Madurai, Tamil Nadu, India",
+    "latitude": 10.0207246,
+    "longitude": 77.9599166,
+    "formattedAddress": "N Car St, Sholavandan, Tamil Nadu 625214, India",
+    "locationType": "GEOMETRIC_CENTER",
+    "matchQuality": "APPROXIMATE_VILLAGE",
+    "matchQualityReason": "Partial match resolved at town/village level (GEOMETRIC_CENTER).",
+    "source": "LIVE",
+    "cachedAtUtc": "2026-12-25T16:46:49.1422188+00:00"
+  },
+  "velachery,chennai,tamil nadu,india": {
+    "normalizedAddress": "velachery,chennai,tamil nadu,india",
+    "rawAddress": "Velachery, Chennai, Tamil Nadu, India",
+    "latitude": 12.9754605,
+    "longitude": 80.2207047,
+    "formattedAddress": "Velachery, Chennai, Tamil Nadu, India",
+    "locationType": "APPROXIMATE",
+    "matchQuality": "APPROXIMATE_VILLAGE",
+    "matchQualityReason": "Town/village/locality level match (APPROXIMATE).",
+    "source": "LIVE",
+    "cachedAtUtc": "2026-12-25T16:51:32.1669789+00:00"
+  },
+  "reverse:13.04957,80.12137": {
+    "normalizedAddress": "reverse:13.04957,80.12137",
+    "rawAddress": "13.04957,80.12137",
+    "latitude": 13.04957,
+    "longitude": 80.12137,
+    "formattedAddress": "50, Poonamallee High Rd, Velappanchavadi, Thiruverkadu, Goparasanallur, Tamil Nadu 600056, India",
+    "locationType": "REVERSE_GEOCODE",
+    "matchQuality": "EXACT",
+    "matchQualityReason": "Reverse-geocoded branch coordinates.",
+    "source": "LIVE",
+    "cachedAtUtc": "2026-12-25T16:55:21.0687384+00:00"
+  },
+  "mylapore,chennai,tamil nadu,india": {
+    "normalizedAddress": "mylapore,chennai,tamil nadu,india",
+    "rawAddress": "mylapore, Chennai, Tamil Nadu, India",
+    "latitude": 13.0377197,
+    "longitude": 80.26439189999999,
+    "formattedAddress": "Mylapore, Chennai, Tamil Nadu, India",
+    "locationType": "APPROXIMATE",
+    "matchQuality": "APPROXIMATE_VILLAGE",
+    "matchQualityReason": "Town/village/locality level match (APPROXIMATE).",
+    "source": "LIVE",
+    "cachedAtUtc": "2026-12-25T16:57:57.0464482+00:00"
+  },
+  "reverse:13.11820,80.28042": {
+    "normalizedAddress": "reverse:13.11820,80.28042",
+    "rawAddress": "13.11820,80.28042",
+    "latitude": 13.118196,
+    "longitude": 80.280417,
+    "formattedAddress": "4/14, Nagappan St, Meenambal Nagar, Korukkupet, Old Washermanpet, Chennai, Tamil Nadu 600021, India",
+    "locationType": "REVERSE_GEOCODE",
+    "matchQuality": "EXACT",
+    "matchQualityReason": "Reverse-geocoded branch coordinates.",
+    "source": "LIVE",
+    "cachedAtUtc": "2026-12-25T16:57:57.2609669+00:00"
+  },
+  "7 theni main road,kattapuli nagar,usilampatti,madurai,tamil nadu,india": {
+    "normalizedAddress": "7 theni main road,kattapuli nagar,usilampatti,madurai,tamil nadu,india",
+    "rawAddress": "7 Theni Main Road, Kattapuli Nagar, Usilampatti, Madurai, Tamil Nadu, India",
+    "latitude": 9.9355526,
+    "longitude": 78.0549961,
+    "formattedAddress": "7, Madurai - Theni Hwy, 51muthu Mari, Nagamalaipudukottai, Madurai, Tamil Nadu 625019, India",
+    "locationType": "ROOFTOP",
+    "matchQuality": "UNCERTAIN",
+    "matchQualityReason": "Ambiguous or low-precision geocode result (ROOFTOP, partial=True).",
+    "source": "LIVE",
+    "cachedAtUtc": "2026-12-25T17:13:50.5008466+00:00"
+  },
+  "reverse:9.92550,78.11850": {
+    "normalizedAddress": "reverse:9.92550,78.11850",
+    "rawAddress": "9.92550,78.11850",
+    "latitude": 9.9255,
+    "longitude": 78.1185,
+    "formattedAddress": "32, Workshop Rd, near Sunday Market, Simmakkal, Madurai Main, Madurai, Poondhotam, Tamil Nadu 625001, India",
+    "locationType": "REVERSE_GEOCODE",
+    "matchQuality": "EXACT",
+    "matchQualityReason": "Reverse-geocoded branch coordinates.",
+    "source": "LIVE",
+    "cachedAtUtc": "2026-12-25T17:13:50.6962379+00:00"
+  }
+}

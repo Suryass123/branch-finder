@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: aravind-branch-finder-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: GOOGLE_MAPS_API_KEY
+        sync: false

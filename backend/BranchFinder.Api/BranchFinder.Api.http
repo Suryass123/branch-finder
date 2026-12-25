@@ -1,0 +1,41 @@
+@baseUrl = http://localhost:5273
+
+### Health check
+GET {{baseUrl}}/api/health
+
+### List all branches
+GET {{baseUrl}}/api/branches
+
+### Master locations
+GET {{baseUrl}}/api/master/locations
+
+### List patients
+GET {{baseUrl}}/api/patients
+
+### Find nearest branch
+POST {{baseUrl}}/api/branches/find-nearest
+Content-Type: application/json
+
+{
+  "addressLine1": "24 Trichy Main Road",
+  "addressLine2": "Near Melur Bus Stand",
+  "cityOrVillage": "Melur",
+  "district": "Madurai",
+  "state": "Tamil Nadu",
+  "country": "India"
+}
+
+### Create patient
+POST {{baseUrl}}/api/patients
+Content-Type: application/json
+
+{
+  "fullName": "Ramasamy Pillai",
+  "phone": "9842109999",
+  "addressLine1": "10 Bazaar Street",
+  "addressLine2": "Near Bus Stand",
+  "cityOrVillage": "Vadipatti",
+  "district": "Madurai",
+  "state": "Tamil Nadu",
+  "country": "India"
+}
