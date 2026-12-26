@@ -32,7 +32,8 @@ public sealed record BranchDistanceDto(
     double Longitude,
     double DistanceKm,
     string? District,
-    string? BranchAddress = null
+    string? BranchAddress = null,
+    double? DurationMinutes = null
 );
 
 public sealed record FindNearestResponse(
@@ -47,5 +48,6 @@ public sealed record FindNearestResponse(
     string? LocationType,
     string GeocodeSource,
     bool IsFromCache,
-    string? Warning
+    string? Warning,
+    string DistanceMode = "ROAD"
 );

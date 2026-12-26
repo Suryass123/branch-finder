@@ -8,5 +8,5 @@ frontend
 *.user
 *.suo
 .env
-appsettings.Development.json
+**/appsettings.Development.json
 DEPLOYMENT.md

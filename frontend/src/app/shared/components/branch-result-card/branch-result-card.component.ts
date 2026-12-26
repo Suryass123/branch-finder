@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
-import { FindNearestResponse, MatchQuality } from '../../../core/models';
+import { BranchDistanceDto, FindNearestResponse, MatchQuality } from '../../../core/models';
 
 @Component({
   selector: 'app-branch-result-card',
@@ -82,19 +82,24 @@ import { FindNearestResponse, MatchQuality } from '../../../core/models';
                       <circle cx="12" cy="10" r="2.5" />
                     </svg>
                     <span>
-                      {{ nearest.branchAddress || (nearest.branchName + ' (' + nearest.latitude.toFixed(5) + ', ' + nearest.longitude.toFixed(5) + ')') }}
+                      {{ nearest.branchAddress || (nearest.latitude.toFixed(5) + ', ' + nearest.longitude.toFixed(5)) }}
                     </span>
                   </div>
                 </div>
 
                 <div class="text-right shrink-0 pl-2">
-                  <div class="text-[11px] font-medium uppercase tracking-wider text-teal-200">Distance</div>
+                  <div class="text-[11px] font-medium uppercase tracking-wider text-teal-200">Road Distance</div>
                   <div class="text-3xl font-bold tabular-nums leading-tight whitespace-nowrap">
                     {{ nearest.distanceKm.toFixed(1) }}
                     <span class="text-sm font-medium text-teal-200">km</span>
                   </div>
+                  @if (nearest.durationMinutes !== null && nearest.durationMinutes !== undefined) {
+                    <div class="text-[11px] text-teal-100/90 tabular-nums mt-0.5">
+                      ~{{ Math.round(nearest.durationMinutes) }} min drive
+                    </div>
+                  }
                   <a
-                    [href]="directionsUrl(res, nearest.latitude, nearest.longitude)"
+                    [href]="directionsUrl(res, nearest)"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="mt-2 inline-flex items-center gap-1 text-xs font-medium text-teal-100 hover:text-white underline underline-offset-2 whitespace-nowrap"
@@ -158,9 +163,16 @@ import { FindNearestResponse, MatchQuality } from '../../../core/models';
                             [style.width.%]="distanceBarPercent(alt.distanceKm)"
                           ></div>
                         </div>
-                        <span class="text-sm font-semibold text-slate-700 tabular-nums w-16 text-right">
-                          {{ alt.distanceKm.toFixed(1) }} km
-                        </span>
+                        <div class="text-right w-20 shrink-0">
+                          <div class="text-sm font-semibold text-slate-700 tabular-nums">
+                            {{ alt.distanceKm.toFixed(1) }} km
+                          </div>
+                          @if (alt.durationMinutes !== null && alt.durationMinutes !== undefined) {
+                            <div class="text-[11px] text-slate-500 tabular-nums">
+                              ~{{ Math.round(alt.durationMinutes) }} min
+                            </div>
+                          }
+                        </div>
                       </div>
                     </div>
                   }
@@ -179,6 +191,7 @@ import { FindNearestResponse, MatchQuality } from '../../../core/models';
   `,
 })
 export class BranchResultCardComponent {
+  protected readonly Math = Math;
   readonly result = input<FindNearestResponse | null>(null);
   readonly title = input<string>('Nearest Branch Resolution');
 
@@ -237,11 +250,14 @@ export class BranchResultCardComponent {
       : 'bg-slate-200 text-slate-700';
   }
 
-  protected directionsUrl(res: FindNearestResponse, destLat: number, destLng: number): string {
-    const dest = `${destLat},${destLng}`;
+  protected directionsUrl(res: FindNearestResponse, branch: BranchDistanceDto): string {
+    const destination = branch.branchAddress?.trim()
+      ? branch.branchAddress.trim()
+      : `${branch.latitude},${branch.longitude}`;
+    const encodedDestination = encodeURIComponent(destination);
     if (res.resolvedLatitude !== null && res.resolvedLongitude !== null) {
-      return `https://www.google.com/maps/dir/?api=1&origin=${res.resolvedLatitude},${res.resolvedLongitude}&destination=${dest}`;
+      return `https://www.google.com/maps/dir/?api=1&origin=${res.resolvedLatitude},${res.resolvedLongitude}&destination=${encodedDestination}`;
     }
-    return `https://www.google.com/maps/search/?api=1&query=${dest}`;
+    return `https://www.google.com/maps/search/?api=1&query=${encodedDestination}`;
   }
 }

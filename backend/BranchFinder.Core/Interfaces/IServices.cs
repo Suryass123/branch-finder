@@ -22,6 +22,27 @@ public interface IGeocodingService
     bool IsMockMode { get; }
 }
 
+public sealed record RoadDistanceEntry(
+    int DestinationIndex,
+    double DistanceKm,
+    double? DurationMinutes
+);
+
+public sealed record RoadDistanceResult(
+    bool Success,
+    IReadOnlyList<RoadDistanceEntry> Entries,
+    string? ErrorMessage = null
+);
+
+public interface IRoadDistanceService
+{
+    Task<RoadDistanceResult> GetDrivingDistancesAsync(
+        double originLatitude,
+        double originLongitude,
+        IReadOnlyList<(double Latitude, double Longitude)> destinations,
+        CancellationToken cancellationToken = default);
+}
+
 public interface INearestBranchService
 {
     Task<FindNearestResponse> FindNearestAsync(FindNearestRequest request, CancellationToken cancellationToken = default);

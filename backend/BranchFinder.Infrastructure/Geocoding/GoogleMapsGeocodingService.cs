@@ -136,7 +136,7 @@ public sealed class GoogleMapsGeocodingService : IGeocodingService
     {
         if (IsMockMode)
         {
-            return $"{fallbackName} (Mock address — {latitude:F5}, {longitude:F5})";
+            return $"Mock address — {latitude:F5}, {longitude:F5}";
         }
 
         var latLng = string.Format(

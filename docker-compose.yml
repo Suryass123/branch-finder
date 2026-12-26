@@ -1,0 +1,35 @@
+services:
+  branch-finder-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: branch-finder-api:local
+    container_name: branch-finder-api
+    ports:
+      - "${API_PORT:-5273}:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      GOOGLE_MAPS_API_KEY: "${GOOGLE_MAPS_API_KEY:-DEMO_KEY}"
+      DataStorage__DataDirectory: /app/Data
+      DataStorage__SeedBranchesCsvPath: /app/seed/branches.csv
+      DataStorage__DisableGeocodeCache: "${DISABLE_GEOCODE_CACHE:-true}"
+    volumes:
+      - branch-finder-data:/app/Data
+    restart: unless-stopped
+
+  branch-finder-frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        API_BASE_URL: /api
+    image: branch-finder-frontend:local
+    container_name: branch-finder-frontend
+    ports:
+      - "${FRONTEND_PORT:-4200}:80"
+    depends_on:
+      - branch-finder-api
+    restart: unless-stopped
+
+volumes:
+  branch-finder-data:

@@ -2,13 +2,18 @@ using BranchFinder.Core.DTOs;
 using BranchFinder.Core.Interfaces;
 using BranchFinder.Core.Models;
 using BranchFinder.Core.Utilities;
+using BranchFinder.Infrastructure.Configuration;
+using Microsoft.Extensions.Options;
 
 namespace BranchFinder.Infrastructure.Services;
 
 public sealed class NearestBranchService(
     IBranchRepository branchRepository,
     IGeocodeCacheRepository cacheRepository,
-    IGeocodingService geocodingService) : INearestBranchService
+    IGeocodingService geocodingService,
+    IRoadDistanceService roadDistanceService,
+    IOptions<DataStorageOptions> dataStorageOptions,
+    IOptions<RoutingOptions> routingOptions) : INearestBranchService
 {
     public async Task<FindNearestResponse> FindNearestAsync(
         FindNearestRequest request,
@@ -38,9 +43,16 @@ public sealed class NearestBranchService(
         GeocodeResult geocodeResult;
         var isFromCache = false;
         string? warning = null;
+        var disableCache = dataStorageOptions.Value.DisableGeocodeCache;
 
-        var cached = await cacheRepository.GetAsync(normalizedKey, cancellationToken);
-        if (cached is not null && cached.Latitude.HasValue && cached.Longitude.HasValue)
+        GeocodeCacheEntry? cached = disableCache
+            ? null
+            : await cacheRepository.GetAsync(normalizedKey, cancellationToken);
+        var isUsableCache = cached is not null
+            && cached.Latitude.HasValue
+            && cached.Longitude.HasValue
+            && (geocodingService.IsMockMode || !string.Equals(cached.Source, GeocodeSourceValues.Mock, StringComparison.OrdinalIgnoreCase));
+        if (isUsableCache && cached is not null)
         {
             isFromCache = true;
             geocodeResult = new GeocodeResult(
@@ -63,7 +75,7 @@ public sealed class NearestBranchService(
             geocodeResult = await geocodingService.GeocodeAsync(queryAddress, cancellationToken);
             warning = geocodeResult.Warning;
 
-            if (geocodeResult.Found && geocodeResult.Latitude.HasValue && geocodeResult.Longitude.HasValue)
+            if (!disableCache && geocodeResult.Found && geocodeResult.Latitude.HasValue && geocodeResult.Longitude.HasValue)
             {
                 await cacheRepository.SetAsync(
                     new GeocodeCacheEntry(
@@ -102,24 +114,64 @@ public sealed class NearestBranchService(
 
         var branches = await branchRepository.GetAllAsync(cancellationToken);
         var maxAlternatives = Math.Clamp(request.MaxAlternatives, 1, 10);
+        var candidateLimit = Math.Max(Math.Clamp(routingOptions.Value.CandidateCount, 5, 50), maxAlternatives + 1);
 
-        var ranked = branches
+        // Use great-circle distance only to shortlist nearby candidates before querying real road distances.
+        var candidates = branches
             .Where(b => b.IsCoordinateValid)
-            .Select(b => new BranchDistanceDto(
-                BranchId: b.Id,
-                BranchName: b.Name,
-                BranchType: b.Type,
-                Latitude: b.Latitude,
-                Longitude: b.Longitude,
-                DistanceKm: HaversineCalculator.DistanceKm(
-                    geocodeResult.Latitude.Value,
-                    geocodeResult.Longitude.Value,
-                    b.Latitude,
-                    b.Longitude),
-                District: b.District,
-                BranchAddress: b.Address
-            ))
+            .OrderBy(b => HaversineCalculator.DistanceKm(
+                geocodeResult.Latitude.Value,
+                geocodeResult.Longitude.Value,
+                b.Latitude,
+                b.Longitude))
+            .ThenBy(b => b.Name, StringComparer.OrdinalIgnoreCase)
+            .Take(candidateLimit)
+            .ToList();
+
+        var roadDistances = await roadDistanceService.GetDrivingDistancesAsync(
+            geocodeResult.Latitude.Value,
+            geocodeResult.Longitude.Value,
+            candidates.Select(b => (b.Latitude, b.Longitude)).ToList(),
+            cancellationToken);
+
+        if (!roadDistances.Success || roadDistances.Entries.Count == 0)
+        {
+            var roadError = roadDistances.ErrorMessage ?? "Road distance calculation failed.";
+            return new FindNearestResponse(
+                QueryAddress: queryAddress,
+                NearestBranch: null,
+                Alternatives: [],
+                MatchQuality: MatchQualityValues.Uncertain,
+                MatchQualityReason: roadError,
+                ResolvedAddress: geocodeResult.FormattedAddress,
+                ResolvedLatitude: geocodeResult.Latitude,
+                ResolvedLongitude: geocodeResult.Longitude,
+                LocationType: geocodeResult.LocationType,
+                GeocodeSource: isFromCache ? GeocodeSourceValues.Cache : geocodeResult.Source,
+                IsFromCache: isFromCache,
+                Warning: $"{roadError} Road-distance-only mode is enabled, so straight-line distances are not shown.",
+                DistanceMode: "ROAD"
+            );
+        }
+
+        var ranked = roadDistances.Entries
+            .Select(entry =>
+            {
+                var branch = candidates[entry.DestinationIndex];
+                return new BranchDistanceDto(
+                    BranchId: branch.Id,
+                    BranchName: branch.Name,
+                    BranchType: branch.Type,
+                    Latitude: branch.Latitude,
+                    Longitude: branch.Longitude,
+                    DistanceKm: entry.DistanceKm,
+                    District: branch.District,
+                    BranchAddress: branch.Address,
+                    DurationMinutes: entry.DurationMinutes
+                );
+            })
             .OrderBy(b => b.DistanceKm)
+            .ThenBy(b => b.DurationMinutes ?? double.MaxValue)
             .ThenBy(b => b.BranchName, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
@@ -147,7 +199,8 @@ public sealed class NearestBranchService(
             LocationType: geocodeResult.LocationType,
             GeocodeSource: isFromCache ? GeocodeSourceValues.Cache : geocodeResult.Source,
             IsFromCache: isFromCache,
-            Warning: warning
+            Warning: warning,
+            DistanceMode: "ROAD"
         );
     }
 
@@ -172,16 +225,22 @@ public sealed class NearestBranchService(
         BranchDistanceDto branch,
         CancellationToken cancellationToken)
     {
+        var disableCache = dataStorageOptions.Value.DisableGeocodeCache;
         var reverseKey = string.Format(
             System.Globalization.CultureInfo.InvariantCulture,
             "reverse:{0:F5},{1:F5}",
             branch.Latitude,
             branch.Longitude);
 
-        var cached = await cacheRepository.GetAsync(reverseKey, cancellationToken);
-        if (cached is not null && !string.IsNullOrWhiteSpace(cached.FormattedAddress))
+        if (!disableCache)
         {
-            return cached.FormattedAddress;
+            var cached = await cacheRepository.GetAsync(reverseKey, cancellationToken);
+            if (cached is not null
+                && !string.IsNullOrWhiteSpace(cached.FormattedAddress)
+                && (geocodingService.IsMockMode || !string.Equals(cached.Source, GeocodeSourceValues.Mock, StringComparison.OrdinalIgnoreCase)))
+            {
+                return cached.FormattedAddress;
+            }
         }
 
         var resolved = await geocodingService.ReverseGeocodeAsync(
@@ -190,7 +249,7 @@ public sealed class NearestBranchService(
             branch.BranchName,
             cancellationToken);
 
-        if (!string.IsNullOrWhiteSpace(resolved))
+        if (!disableCache && !string.IsNullOrWhiteSpace(resolved))
         {
             await cacheRepository.SetAsync(
                 new GeocodeCacheEntry(

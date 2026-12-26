@@ -23,9 +23,16 @@ WORKDIR /app
 COPY --from=build /app/publish ./
 COPY --from=build /src/seed/branches.csv ./seed/branches.csv
 
+RUN mkdir -p /app/Data && chown -R "$APP_UID:$APP_UID" /app/Data
+
 ENV ASPNETCORE_ENVIRONMENT=Production
+ENV ASPNETCORE_HTTP_PORTS=
+ENV GOOGLE_MAPS_API_KEY=DEMO_KEY
 ENV DataStorage__DataDirectory=/app/Data
 ENV DataStorage__SeedBranchesCsvPath=/app/seed/branches.csv
+ENV DataStorage__DisableGeocodeCache=true
+
+USER $APP_UID
 
 # Render (and similar hosts) inject PORT; default to 8080 locally.
 EXPOSE 8080

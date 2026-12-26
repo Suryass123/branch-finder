@@ -421,7 +421,7 @@ export class NewPatientComponent {
       this.nearestResult.set(response);
     } catch {
       this.formError.set(
-        'Could not reach the BranchFinder API at http://localhost:5273. Ensure the backend is running.'
+        'Could not reach the BranchFinder API at http://172.17.30.125:5273. Ensure the backend is running.'
       );
     } finally {
       this.isFinding.set(false);

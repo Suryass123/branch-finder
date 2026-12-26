@@ -37,8 +37,7 @@ api.MapGet("/health", async (IBranchRepository branchRepository, IPatientReposit
     return Results.Ok(new
     {
         status = "ok",
-        //geocodeMode = geocodingService.IsMockMode ? GeocodeSourceValues.Mock : GeocodeSourceValues.Live,
-        geocodeMode = GeocodeSourceValues.Mock,
+        geocodeMode = geocodingService.IsMockMode ? GeocodeSourceValues.Mock : GeocodeSourceValues.Live,
         branchCount = branches.Count,
         validBranchCount = branches.Count(b => b.IsCoordinateValid),
         patientCount = patients.Count

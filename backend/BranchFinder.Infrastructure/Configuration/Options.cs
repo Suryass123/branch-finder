@@ -16,4 +16,13 @@ public sealed class DataStorageOptions
 
     public string DataDirectory { get; set; } = "Data";
     public string SeedBranchesCsvPath { get; set; } = "../../seed/branches.csv";
+    public bool DisableGeocodeCache { get; set; } = false;
+}
+
+public sealed class RoutingOptions
+{
+    public const string SectionName = "Routing";
+
+    public string OsrmBaseUrl { get; set; } = "https://router.project-osrm.org";
+    public int CandidateCount { get; set; } = 15;
 }

@@ -37,6 +37,7 @@ export interface BranchDistanceDto {
   distanceKm: number;
   district: string | null;
   branchAddress: string | null;
+  durationMinutes?: number | null;
 }
 
 export interface FindNearestResponse {
@@ -52,4 +53,5 @@ export interface FindNearestResponse {
   geocodeSource: GeocodeSource;
   isFromCache: boolean;
   warning: string | null;
+  distanceMode?: string;
 }
